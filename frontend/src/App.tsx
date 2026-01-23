@@ -89,6 +89,11 @@ function App() {
     }
   }
 
+  const addUniqueItem = (items: string[], value: string) => (
+    items.includes(value) ? items : [...items, value]
+  )
+  const removeItem = (items: string[], value: string) => items.filter(item => item !== value)
+
   return (
     <Container maxW="container.xl" py={8}>
       <Stack direction="column" gap={8}>
@@ -221,6 +226,42 @@ function App() {
           onCommentsChange={(comments) => {
             setPreferences(prev => ({ ...prev, comments }))
           }}
+          onSurpriseLevelChange={(value) => {
+            setPreferences(prev => ({ ...prev, surprise_level: value }))
+          }}
+          onAvoidRepeatGenreChange={(value) => {
+            setPreferences(prev => ({ ...prev, avoid_repeat_genre: value }))
+          }}
+          onRemoveMoreLike={(title) => {
+            setPreferences(prev => ({
+              ...prev,
+              more_like_titles: removeItem(prev.more_like_titles || [], title),
+            }))
+          }}
+          onRemoveLessLike={(title) => {
+            setPreferences(prev => ({
+              ...prev,
+              less_like_titles: removeItem(prev.less_like_titles || [], title),
+            }))
+          }}
+          onRemoveHiddenGenre={(genre) => {
+            setPreferences(prev => ({
+              ...prev,
+              hidden_genres: removeItem(prev.hidden_genres || [], genre),
+            }))
+          }}
+          onRemoveHiddenActor={(actor) => {
+            setPreferences(prev => ({
+              ...prev,
+              hidden_actors: removeItem(prev.hidden_actors || [], actor),
+            }))
+          }}
+          onRemoveHiddenDirector={(director) => {
+            setPreferences(prev => ({
+              ...prev,
+              hidden_directors: removeItem(prev.hidden_directors || [], director),
+            }))
+          }}
           onSave={handleUpdatePreferences}
         />
 
@@ -262,6 +303,59 @@ function App() {
               setSuggestion(newSuggestion)
             }}
             onAddToList={handleAddToList}
+            onPreferMoreLike={(title: string) => {
+              const nextPreferences = {
+                ...preferences,
+                more_like_titles: addUniqueItem(preferences.more_like_titles || [], title),
+                less_like_titles: removeItem(preferences.less_like_titles || [], title),
+              }
+              handleUpdatePreferences(nextPreferences, {
+                title: 'Preference updated',
+                description: `Boosting movies like "${title}".`,
+              })
+            }}
+            onPreferLessLike={(title: string) => {
+              const nextPreferences = {
+                ...preferences,
+                less_like_titles: addUniqueItem(preferences.less_like_titles || [], title),
+                more_like_titles: removeItem(preferences.more_like_titles || [], title),
+              }
+              handleUpdatePreferences(nextPreferences, {
+                title: 'Preference updated',
+                description: `Reducing movies like "${title}".`,
+              })
+            }}
+            onHideGenre={(genre: string) => {
+              const nextPreferences = {
+                ...preferences,
+                hidden_genres: addUniqueItem(preferences.hidden_genres || [], genre),
+                genres: removeItem(preferences.genres, genre),
+              }
+              handleUpdatePreferences(nextPreferences, {
+                title: 'Genre hidden',
+                description: `Avoiding "${genre}" in future suggestions.`,
+              })
+            }}
+            onHideDirector={(director: string) => {
+              const nextPreferences = {
+                ...preferences,
+                hidden_directors: addUniqueItem(preferences.hidden_directors || [], director),
+              }
+              handleUpdatePreferences(nextPreferences, {
+                title: 'Director hidden',
+                description: `Avoiding "${director}" in future suggestions.`,
+              })
+            }}
+            onHideActor={(actor: string) => {
+              const nextPreferences = {
+                ...preferences,
+                hidden_actors: addUniqueItem(preferences.hidden_actors || [], actor),
+              }
+              handleUpdatePreferences(nextPreferences, {
+                title: 'Actor hidden',
+                description: `Avoiding "${actor}" in future suggestions.`,
+              })
+            }}
             onMovieSelect={(title: string) => {
               const allMovies = {
                 watched: movies.watched.movies,

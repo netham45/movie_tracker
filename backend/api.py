@@ -49,6 +49,13 @@ def update_preferences(preferences: PreferencesUpdate):
     data["preferences"]["genres"] = preferences.genres
     data["preferences"]["keywords"] = preferences.keywords
     data["preferences"]["comments"] = preferences.comments
+    data["preferences"]["more_like_titles"] = preferences.more_like_titles
+    data["preferences"]["less_like_titles"] = preferences.less_like_titles
+    data["preferences"]["hidden_genres"] = preferences.hidden_genres
+    data["preferences"]["hidden_directors"] = preferences.hidden_directors
+    data["preferences"]["hidden_actors"] = preferences.hidden_actors
+    data["preferences"]["surprise_level"] = preferences.surprise_level
+    data["preferences"]["avoid_repeat_genre"] = preferences.avoid_repeat_genre
     
     # Save changes
     save_movies(data)

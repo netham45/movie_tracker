@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional, List
 
 class Credits(BaseModel):
@@ -27,3 +27,10 @@ class PreferencesUpdate(BaseModel):
     genres: List[str]
     keywords: List[str]
     comments: Optional[str] = None
+    more_like_titles: List[str] = Field(default_factory=list)
+    less_like_titles: List[str] = Field(default_factory=list)
+    hidden_genres: List[str] = Field(default_factory=list)
+    hidden_directors: List[str] = Field(default_factory=list)
+    hidden_actors: List[str] = Field(default_factory=list)
+    surprise_level: int = 50
+    avoid_repeat_genre: bool = False

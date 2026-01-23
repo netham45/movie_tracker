@@ -14,6 +14,18 @@ CACHE_DIR = Path('cache/posters')
 POSTER_SERVICE_URL = os.getenv("POSTER_SERVICE_URL")
 POSTER_SERVICE_API_KEY = os.getenv("POSTER_SERVICE_API_KEY")
 POSTER_SERVICE_TIMEOUT = int(os.getenv("POSTER_SERVICE_TIMEOUT", "10"))
+DEFAULT_PREFERENCES = {
+    "genres": [],
+    "keywords": [],
+    "comments": None,
+    "more_like_titles": [],
+    "less_like_titles": [],
+    "hidden_genres": [],
+    "hidden_directors": [],
+    "hidden_actors": [],
+    "surprise_level": 50,
+    "avoid_repeat_genre": False,
+}
 
 # Create cache directory if it doesn't exist
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -100,19 +112,16 @@ def load_movies() -> Dict:
                 "want_to_watch": [], 
                 "not_interested": [],
                 "undecided": [],
-                "preferences": {
-                    "genres": [],
-                    "keywords": [],
-                    "comments": None
-                }
+                "preferences": DEFAULT_PREFERENCES.copy()
             }
             # Ensure preferences exist in older files
             if "preferences" not in data:
-                data["preferences"] = {
-                    "genres": [],
-                    "keywords": [],
-                    "comments": None
-                }
+                data["preferences"] = DEFAULT_PREFERENCES.copy()
+            else:
+                normalized = DEFAULT_PREFERENCES.copy()
+                for key, value in data["preferences"].items():
+                    normalized[key] = value
+                data["preferences"] = normalized
             return data
     except Exception as e:
         logger.error(f"Error loading movies: {e}", exc_info=True)
@@ -121,10 +130,7 @@ def load_movies() -> Dict:
             "want_to_watch": [], 
             "not_interested": [],
             "undecided": [],
-            "preferences": {
-                "genres": [],
-                "keywords": []
-            }
+            "preferences": DEFAULT_PREFERENCES.copy()
         }
 
 def save_movies(data: Dict) -> None:

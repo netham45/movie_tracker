@@ -23,6 +23,13 @@ export interface Preferences {
   genres: string[]
   keywords: string[]
   comments?: string
+  more_like_titles?: string[]
+  less_like_titles?: string[]
+  hidden_genres?: string[]
+  hidden_directors?: string[]
+  hidden_actors?: string[]
+  surprise_level?: number
+  avoid_repeat_genre?: boolean
 }
 
 export interface MovieList {

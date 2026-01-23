@@ -92,11 +92,30 @@ Requirements:
                 preferred_genres = data["preferences"]["genres"]
                 preferred_keywords = data["preferences"]["keywords"]
                 user_comments = data["preferences"].get("comments")
+                more_like_titles = data["preferences"].get("more_like_titles", [])
+                less_like_titles = data["preferences"].get("less_like_titles", [])
+                hidden_genres = data["preferences"].get("hidden_genres", [])
+                hidden_directors = data["preferences"].get("hidden_directors", [])
+                hidden_actors = data["preferences"].get("hidden_actors", [])
+                surprise_level = data["preferences"].get("surprise_level", 50)
+                avoid_repeat_genre = data["preferences"].get("avoid_repeat_genre", False)
 
                 # Build preference strings
                 genre_str = f"\nPreferred Genres: {', '.join(preferred_genres)}" if preferred_genres else ""
                 keyword_str = f"\nPreferred Keywords: {', '.join(preferred_keywords)}" if preferred_keywords else ""
                 comments_str = f"\nUser Comments: {user_comments}" if user_comments else ""
+                more_like_str = f"\nMore Like These Movies: {', '.join(more_like_titles)}" if more_like_titles else ""
+                less_like_str = f"\nLess Like These Movies: {', '.join(less_like_titles)}" if less_like_titles else ""
+                hidden_genres_str = f"\nAvoid Genres: {', '.join(hidden_genres)}" if hidden_genres else ""
+                hidden_directors_str = f"\nAvoid Directors: {', '.join(hidden_directors)}" if hidden_directors else ""
+                hidden_actors_str = f"\nAvoid Actors: {', '.join(hidden_actors)}" if hidden_actors else ""
+                if surprise_level <= 30:
+                    surprise_str = "\nSurprise vs Safe: Prioritize safe, familiar choices close to favorites."
+                elif surprise_level >= 70:
+                    surprise_str = "\nSurprise vs Safe: Allow more adventurous picks while still matching preferences."
+                else:
+                    surprise_str = "\nSurprise vs Safe: Balance familiarity with novelty."
+                genre_diversity_str = "\nDiversity Rule: Avoid repeating the same primary genre from recent picks." if avoid_repeat_genre else ""
 
                 # Build keyword requirements string
                 keyword_requirements = ""
@@ -137,7 +156,7 @@ Movie History:
 - Want to Watch: {', '.join(m["title"] for m in want_to_watch_shuffled)}
 - Undecided About: {', '.join(m["title"] for m in undecided_shuffled)}
 - Not Interested In: {', '.join(m["title"] for m in not_interested_shuffled)}
-{genre_str}{keyword_str}
+{genre_str}{keyword_str}{comments_str}{more_like_str}{less_like_str}{hidden_genres_str}{hidden_directors_str}{hidden_actors_str}{surprise_str}{genre_diversity_str}
 
 Keyword Analysis:
 - Keywords from Highly Rated Movies: {json.dumps(liked_keywords_dict)}
@@ -165,7 +184,9 @@ Requirements:
    - Movies in "Not Interested" indicate strong negative preferences
    - "Undecided" movies should be considered neutral
    - Preferred genres should heavily influence suggestions
-5. The keywords you provide must be accurate and descriptive, as they will be used for future matching"""
+5. The keywords you provide must be accurate and descriptive, as they will be used for future matching
+6. Respect any Avoid Genres / Avoid Directors / Avoid Actors / Less Like These Movies guidance
+7. If More Like These Movies are provided, prioritize similarity to those titles"""
 
             # Log the prompt before sending
             _log_prompt(prompt)

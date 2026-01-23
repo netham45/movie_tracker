@@ -10,6 +10,19 @@ const emptyMovieList = () => ({
   newScore: 5
 })
 
+const defaultPreferences: Preferences = {
+  genres: [],
+  keywords: [],
+  comments: '',
+  more_like_titles: [],
+  less_like_titles: [],
+  hidden_genres: [],
+  hidden_directors: [],
+  hidden_actors: [],
+  surprise_level: 50,
+  avoid_repeat_genre: false,
+}
+
 export const useMovies = () => {
   const [movies, setMovies] = useState<MovieData>({
     watched: emptyMovieList(),
@@ -17,7 +30,23 @@ export const useMovies = () => {
     not_interested: emptyMovieList(),
     undecided: emptyMovieList(),
   })
-  const [preferences, setPreferences] = useState<Preferences>({ genres: [], keywords: [], comments: '' })
+  const normalizePreferences = useCallback((prefs?: Preferences): Preferences => {
+    if (!prefs) {
+      return { ...defaultPreferences }
+    }
+    return {
+      ...defaultPreferences,
+      ...prefs,
+      more_like_titles: prefs.more_like_titles || [],
+      less_like_titles: prefs.less_like_titles || [],
+      hidden_genres: prefs.hidden_genres || [],
+      hidden_directors: prefs.hidden_directors || [],
+      hidden_actors: prefs.hidden_actors || [],
+      surprise_level: prefs.surprise_level ?? 50,
+      avoid_repeat_genre: prefs.avoid_repeat_genre ?? false,
+    }
+  }, [])
+  const [preferences, setPreferences] = useState<Preferences>(normalizePreferences())
   const [keywordAnalysis, setKeywordAnalysis] = useState<KeywordAnalysis>({ liked: {}, disliked: {} })
   const [availableGenres, setAvailableGenres] = useState<string[]>([])
   const toast = useToast()
@@ -41,7 +70,7 @@ export const useMovies = () => {
       }
       setMovies(newMovies)
       if (response.preferences) {
-        setPreferences(response.preferences)
+        setPreferences(normalizePreferences(response.preferences))
       }
       return response
     } catch (error) {
@@ -136,12 +165,16 @@ export const useMovies = () => {
     }
   }, [fetchMovies, toast])
 
-  const handleUpdatePreferences = useCallback(async () => {
+  const handleUpdatePreferences = useCallback(async (nextPreferences?: Preferences, toastMessage?: { title: string, description?: string }) => {
     try {
-      await api.updatePreferences(preferences)
+      const payload = normalizePreferences(nextPreferences || preferences)
+      if (nextPreferences) {
+        setPreferences(payload)
+      }
+      await api.updatePreferences(payload)
       toast({
-        title: 'Preferences updated',
-        description: 'Generating new suggestions based on your preferences...',
+        title: toastMessage?.title || 'Preferences updated',
+        description: toastMessage?.description || 'Generating new suggestions based on your preferences...',
         status: 'success',
         duration: 3000,
         isClosable: true,
@@ -155,19 +188,19 @@ export const useMovies = () => {
         isClosable: true,
       })
     }
-  }, [preferences, toast])
+  }, [normalizePreferences, preferences, toast])
 
   useEffect(() => {
     const initializeApp = async () => {
       const moviesData = await fetchMovies()
       if (moviesData?.preferences) {
-        setPreferences(moviesData.preferences)
+        setPreferences(normalizePreferences(moviesData.preferences))
       }
       fetchKeywordAnalysis()
       fetchGenres()
     }
     initializeApp()
-  }, [fetchMovies, fetchKeywordAnalysis, fetchGenres])
+  }, [fetchMovies, fetchKeywordAnalysis, fetchGenres, normalizePreferences])
 
   return {
     movies,

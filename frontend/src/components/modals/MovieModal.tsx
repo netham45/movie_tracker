@@ -11,6 +11,7 @@ import {
   VStack,
   HStack,
   Tag,
+  TagCloseButton,
   Heading,
   Box,
   Divider,
@@ -66,6 +67,11 @@ interface MovieModalProps {
   onMovieSelect?: (title: string) => void
   onSuggestionSelect?: (suggestion: Suggestion) => void
   onAddToList?: (movie: { title: string, keywords?: string[], description?: string, credits?: { directors: string[], writers: string[], cast: string[] } }, list: 'watched' | 'want_to_watch' | 'undecided' | 'not_interested', score?: number) => void
+  onPreferMoreLike?: (title: string) => void
+  onPreferLessLike?: (title: string) => void
+  onHideDirector?: (director: string) => void
+  onHideActor?: (actor: string) => void
+  onHideGenre?: (genre: string) => void
   movieLists: {
     watched: { movies: Movie[] }
     want_to_watch: { movies: Movie[] }
@@ -86,6 +92,11 @@ export const MovieModal = ({
   onMovieSelect,
   onSuggestionSelect,
   onAddToList,
+  onPreferMoreLike,
+  onPreferLessLike,
+  onHideDirector,
+  onHideActor,
+  onHideGenre,
   movieLists,
 }: MovieModalProps) => {
   const [isInList, setIsInList] = useState(false)
@@ -346,6 +357,26 @@ export const MovieModal = ({
                     <Text fontSize="lg" color="gray.600">
                       {movie.description}
                     </Text>
+                    {!isInList && (onPreferMoreLike || onPreferLessLike) && (
+                      <HStack spacing={3}>
+                        <Button
+                          size="sm"
+                          colorScheme="green"
+                          variant="outline"
+                          onClick={() => onPreferMoreLike?.(movie.title)}
+                        >
+                          More like this
+                        </Button>
+                        <Button
+                          size="sm"
+                          colorScheme="red"
+                          variant="outline"
+                          onClick={() => onPreferLessLike?.(movie.title)}
+                        >
+                          Less like this
+                        </Button>
+                      </HStack>
+                    )}
                   </Stack>
                 </ChakraBox>
 
@@ -375,6 +406,15 @@ export const MovieModal = ({
                           cursor="default"
                         >
                           {keyword}
+                          {!isInList && onHideGenre && (
+                            <TagCloseButton
+                              aria-label={`Hide ${keyword}`}
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                onHideGenre(keyword)
+                              }}
+                            />
+                          )}
                         </Tag>
                       </WrapItem>
                     ))}
@@ -403,14 +443,25 @@ export const MovieModal = ({
                         </Text>
                         <VStack align="stretch" spacing={1}>
                           {movie.credits.directors?.map((director) => (
-                            <Text 
-                              key={director}
-                              fontSize="sm"
-                              _hover={{ color: 'blue.600' }}
-                              transition="color 0.2s"
-                            >
-                              {director}
-                            </Text>
+                            <HStack key={director} justify="space-between">
+                              <Text 
+                                fontSize="sm"
+                                _hover={{ color: 'blue.600' }}
+                                transition="color 0.2s"
+                              >
+                                {director}
+                              </Text>
+                              {!isInList && onHideDirector && (
+                                <Button
+                                  size="xs"
+                                  variant="ghost"
+                                  colorScheme="blue"
+                                  onClick={() => onHideDirector(director)}
+                                >
+                                  Hide
+                                </Button>
+                              )}
+                            </HStack>
                           ))}
                         </VStack>
                       </Box>
@@ -449,14 +500,25 @@ export const MovieModal = ({
                         </Text>
                         <VStack align="stretch" spacing={1}>
                           {movie.credits.cast?.map((actor) => (
-                            <Text 
-                              key={actor}
-                              fontSize="sm"
-                              _hover={{ color: 'blue.600' }}
-                              transition="color 0.2s"
-                            >
-                              {actor}
-                            </Text>
+                            <HStack key={actor} justify="space-between">
+                              <Text 
+                                fontSize="sm"
+                                _hover={{ color: 'blue.600' }}
+                                transition="color 0.2s"
+                              >
+                                {actor}
+                              </Text>
+                              {!isInList && onHideActor && (
+                                <Button
+                                  size="xs"
+                                  variant="ghost"
+                                  colorScheme="blue"
+                                  onClick={() => onHideActor(actor)}
+                                >
+                                  Hide
+                                </Button>
+                              )}
+                            </HStack>
                           ))}
                         </VStack>
                       </Box>
