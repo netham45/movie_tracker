@@ -11,6 +11,7 @@ import {
   Button,
   HStack,
   Circle,
+  useColorModeValue,
 } from '@chakra-ui/react'
 
 interface RatingModalProps {
@@ -28,6 +29,8 @@ export const RatingModal: React.FC<RatingModalProps> = ({
   onScoreChange,
   onSave,
 }) => {
+  const focusRing = useColorModeValue('0 0 0 3px rgba(66, 153, 225, 0.6)', '0 0 0 3px rgba(144, 205, 244, 0.6)')
+
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <ModalOverlay />
@@ -44,8 +47,12 @@ export const RatingModal: React.FC<RatingModalProps> = ({
                   size="32px"
                   bg={i <= ratingScore ? "blue.500" : "gray.200"}
                   cursor="pointer"
+                  as="button"
+                  type="button"
+                  aria-label={`Rate this movie ${i} out of 10`}
                   onClick={() => onScoreChange(i)}
                   _hover={{ transform: 'scale(1.2)', transition: '0.2s' }}
+                  _focusVisible={{ boxShadow: focusRing }}
                 />
               ))}
             </HStack>

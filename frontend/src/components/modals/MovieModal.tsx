@@ -27,6 +27,7 @@ import {
   Grid,
   Spinner,
   Stack,
+  useColorModeValue,
 } from '@chakra-ui/react'
 import { motion, Variants } from 'framer-motion'
 import { Movie, Suggestion } from '../../types'
@@ -90,6 +91,15 @@ export const MovieModal = ({
 }: MovieModalProps) => {
   const [isInList, setIsInList] = useState(false)
   const toast = useToast()
+  const bodyText = useColorModeValue('gray.600', 'gray.300')
+  const panelBg = useColorModeValue('purple.50', 'purple.900')
+  const panelBorder = useColorModeValue('purple.100', 'purple.700')
+  const creditsBg = useColorModeValue('blue.50', 'blue.900')
+  const creditsText = useColorModeValue('blue.600', 'blue.300')
+  const ratingBg = useColorModeValue('gray.50', 'gray.800')
+  const ratingHint = useColorModeValue('gray.600', 'gray.400')
+  const ghostHoverBg = useColorModeValue('gray.100', 'whiteAlpha.200')
+  const focusRing = useColorModeValue('0 0 0 3px rgba(66, 153, 225, 0.6)', '0 0 0 3px rgba(144, 205, 244, 0.6)')
 
   // Reset all state when modal closes, movie changes, or component unmounts
   useEffect(() => {
@@ -207,7 +217,7 @@ export const MovieModal = ({
                 <Text fontSize="lg" fontWeight="bold">
                   Getting your personalized suggestion...
                 </Text>
-                <Text color="gray.500">
+                <Text color={bodyText}>
                   Analyzing your preferences and finding the perfect match
                 </Text>
               </VStack>
@@ -260,7 +270,7 @@ export const MovieModal = ({
                 <HStack>
                   <Link href={getIMDBUrl(movie.title)} isExternal>
                     <IconButton
-                      aria-label="IMDB"
+                      aria-label={`IMDb link for ${movie.title}`}
                       icon={<Text fontWeight="bold">IMDb</Text>}
                       size="sm"
                       colorScheme="yellow"
@@ -268,7 +278,7 @@ export const MovieModal = ({
                   </Link>
                   <Link href={getRTUrl(movie.title)} isExternal>
                     <IconButton
-                      aria-label="Rotten Tomatoes"
+                      aria-label={`Rotten Tomatoes link for ${movie.title}`}
                       icon={<Text fontWeight="bold">RT</Text>}
                       size="sm"
                       colorScheme="red"
@@ -286,12 +296,12 @@ export const MovieModal = ({
             animate="visible"
             variants={containerVariants}
           >
-            <HStack spacing={8} align="flex-start">
+            <Stack direction={{ base: 'column', lg: 'row' }} spacing={8} align="flex-start">
               <ChakraBox
                 as={Box}
                 position="relative"
-                minW="300px"
-                h="450px"
+                w={{ base: 'full', lg: '300px' }}
+                h={{ base: '420px', lg: '450px' }}
                 borderRadius="lg"
                 overflow="hidden"
                 boxShadow="xl"
@@ -301,7 +311,7 @@ export const MovieModal = ({
               >
                 <Image
                   src={getPosterUrl(movie.title)}
-                  alt={movie.title}
+                  alt={`Poster for ${movie.title}`}
                   fallbackSrc="https://via.placeholder.com/300x450"
                   objectFit="cover"
                   w="100%"
@@ -343,7 +353,7 @@ export const MovieModal = ({
                     {!isInList && (
                       <Heading size="lg">{movie.title}</Heading>
                     )}
-                    <Text fontSize="lg" color="gray.600">
+                    <Text fontSize="lg" color={bodyText}>
                       {movie.description}
                     </Text>
                   </Stack>
@@ -351,10 +361,12 @@ export const MovieModal = ({
 
                 <ChakraBox
                   as={Box}
-                  bg="purple.50"
+                  bg={panelBg}
                   p={4}
                   borderRadius="lg"
                   boxShadow="sm"
+                  borderWidth="1px"
+                  borderColor={panelBorder}
                   variants={itemVariants}
                 >
                   <Heading size="sm" mb={3}>Keywords</Heading>
@@ -384,19 +396,19 @@ export const MovieModal = ({
                 {movie.credits && (
                   <ChakraBox
                     as={Box}
-                    bg="blue.50"
+                    bg={creditsBg}
                     p={4}
                     borderRadius="lg"
                     boxShadow="sm"
                     variants={itemVariants}
                   >
                     <Heading size="sm" mb={4}>Credits</Heading>
-                    <Grid templateColumns="repeat(3, 1fr)" gap={6}>
+                    <Grid templateColumns={{ base: '1fr', md: 'repeat(3, 1fr)' }} gap={6}>
                       <Box>
                         <Text 
                           fontSize="sm" 
                           fontWeight="bold" 
-                          color="blue.600"
+                          color={creditsText}
                           mb={1}
                         >
                           Directors
@@ -419,7 +431,7 @@ export const MovieModal = ({
                         <Text 
                           fontSize="sm" 
                           fontWeight="bold" 
-                          color="blue.600"
+                          color={creditsText}
                           mb={1}
                         >
                           Writers
@@ -442,7 +454,7 @@ export const MovieModal = ({
                         <Text 
                           fontSize="sm" 
                           fontWeight="bold" 
-                          color="blue.600"
+                          color={creditsText}
                           mb={1}
                         >
                           Cast
@@ -466,7 +478,7 @@ export const MovieModal = ({
 
                 <ChakraBox
                   as={Box}
-                  bg="gray.50"
+                  bg={ratingBg}
                   p={4}
                   borderRadius="lg"
                   boxShadow="sm"
@@ -486,12 +498,16 @@ export const MovieModal = ({
                         }
                         color="white"
                         cursor="pointer"
+                        as="button"
+                        type="button"
+                        aria-label={`Rate ${movie.title} ${i} out of 10`}
                         onClick={() => onScoreChange(i)}
                         _hover={{
                           transform: 'scale(1.2)',
                           transition: 'transform 0.2s',
                           boxShadow: 'lg'
                         }}
+                        _focusVisible={{ boxShadow: focusRing }}
                         fontSize="lg"
                         fontWeight="bold"
                         transition="all 0.2s"
@@ -503,7 +519,7 @@ export const MovieModal = ({
                   <Text 
                     textAlign="center" 
                     mt={2} 
-                    color="gray.600"
+                    color={ratingHint}
                     fontSize="sm"
                   >
                     {suggestionScore >= 7 ? "Great!" :
@@ -514,7 +530,7 @@ export const MovieModal = ({
 
                 <ChakraBox
                   as={SimpleGrid}
-                  columns={2}
+                  columns={{ base: 1, md: 2 }}
                   spacing={4}
                   variants={itemVariants}
                 >
@@ -570,7 +586,7 @@ export const MovieModal = ({
                     leftIcon={<RepeatIcon />}
                     _hover={{ 
                       transform: 'scale(1.02)',
-                      bg: 'gray.100'
+                      bg: ghostHoverBg
                     }}
                     transition="all 0.2s"
                   >
@@ -578,7 +594,7 @@ export const MovieModal = ({
                   </Button>
                 )}
               </VStack>
-            </HStack>
+            </Stack>
 
             <Divider my={4} />
 

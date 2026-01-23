@@ -10,6 +10,7 @@ import {
   Heading,
   Tooltip,
   chakra,
+  useColorModeValue,
 } from '@chakra-ui/react'
 import { motion } from 'framer-motion'
 import { Suggestion } from '../types'
@@ -31,6 +32,9 @@ export const RelatedMovies: React.FC<RelatedMoviesProps> = ({
 }) => {
   const [relatedMovies, setRelatedMovies] = useState<Suggestion[]>([])
   const [isLoadingRelated, setIsLoadingRelated] = useState(true)
+  const mutedText = useColorModeValue('gray.600', 'gray.400')
+  const placeholderBg = useColorModeValue('gray.100', 'whiteAlpha.200')
+  const focusRing = useColorModeValue('0 0 0 3px rgba(66, 153, 225, 0.6)', '0 0 0 3px rgba(144, 205, 244, 0.6)')
 
   useEffect(() => {
     let isMounted = true;
@@ -88,11 +92,11 @@ export const RelatedMovies: React.FC<RelatedMoviesProps> = ({
           {isLoadingRelated && (
             <HStack spacing={2}>
               <Spinner size="sm" />
-              <Text fontSize="sm" color="gray.500">Loading more suggestions...</Text>
+              <Text fontSize="sm" color={mutedText}>Loading more suggestions...</Text>
             </HStack>
           )}
         </HStack>
-        <SimpleGrid columns={5} spacing={4}>
+        <SimpleGrid columns={{ base: 2, sm: 3, md: 4, lg: 5 }} spacing={4}>
           {relatedMovies.map((movie) => (
             <Tooltip 
               key={movie.title}
@@ -101,20 +105,25 @@ export const RelatedMovies: React.FC<RelatedMoviesProps> = ({
               hasArrow
             >
               <Box
+                as="button"
+                type="button"
+                textAlign="left"
                 cursor="pointer" 
                 onClick={() => onMovieClick(movie)}
                 _hover={{ 
                   transform: 'scale(1.05)',
                   boxShadow: 'lg'
                 }}
+                _focusVisible={{ boxShadow: focusRing }}
                 transition="all 0.2s"
                 borderRadius="lg"
                 overflow="hidden"
+                aria-label={`View related movie ${movie.title}`}
               >
                 <VStack spacing={2}>
                   <Image
                     src={getPosterUrl(movie.title)}
-                    alt={movie.title}
+                    alt={`Poster for ${movie.title}`}
                     fallbackSrc="https://via.placeholder.com/150x225"
                     maxH="225px"
                     w="100%"
@@ -144,12 +153,12 @@ export const RelatedMovies: React.FC<RelatedMoviesProps> = ({
                 <Box
                   w="100%"
                   h="225px"
-                  bg="gray.100"
+                  bg={placeholderBg}
                 />
                 <Box
                   w="100%"
                   h="20px"
-                  bg="gray.100"
+                  bg={placeholderBg}
                   mx={2}
                   mb={2}
                 />

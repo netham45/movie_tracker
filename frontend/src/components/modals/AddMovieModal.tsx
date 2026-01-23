@@ -9,6 +9,8 @@ import {
   Stack,
   Input,
   Button,
+  FormControl,
+  FormLabel,
 } from '@chakra-ui/react'
 import type { Suggestion } from '../../types'
 import { MovieModal } from './MovieModal'
@@ -66,13 +68,17 @@ export const AddMovieModal: React.FC<AddMovieModalProps> = ({
           <ModalCloseButton />
           <ModalBody pb={6}>
             <Stack direction="column" gap={4}>
-              <Input
-                placeholder="Movie name"
-                value={title}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => 
-                  onTitleChange(e.target.value)
-                }
-              />
+              <FormControl>
+                <FormLabel htmlFor="movie-title">Movie name</FormLabel>
+                <Input
+                  id="movie-title"
+                  placeholder="Movie name"
+                  value={title}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => 
+                    onTitleChange(e.target.value)
+                  }
+                />
+              </FormControl>
               <Button
                 colorScheme="blue"
                 onClick={onGetDetails}

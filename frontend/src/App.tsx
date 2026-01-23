@@ -90,7 +90,7 @@ function App() {
   }
 
   return (
-    <Container maxW="container.xl" py={8}>
+    <Container maxW="container.xl" py={{ base: 6, md: 8 }} px={{ base: 4, md: 6 }}>
       <Stack direction="column" gap={8}>
         <Header
           onOpenAddMovie={addMovieModal.onOpen}
@@ -114,11 +114,11 @@ function App() {
         />
 
         <Tabs variant="enclosed" colorScheme="blue">
-          <TabList>
-            <Tab>Watched Movies ({movies.watched.movies.length})</Tab>
-            <Tab>Want to Watch ({movies.want_to_watch.movies.length})</Tab>
-            <Tab>Not Interested ({movies.not_interested.movies.length})</Tab>
-            <Tab>Undecided ({movies.undecided.movies.length})</Tab>
+          <TabList overflowX="auto" overflowY="hidden" flexWrap="nowrap" gap={2} pb={1}>
+            <Tab flexShrink={0}>Watched Movies ({movies.watched.movies.length})</Tab>
+            <Tab flexShrink={0}>Want to Watch ({movies.want_to_watch.movies.length})</Tab>
+            <Tab flexShrink={0}>Not Interested ({movies.not_interested.movies.length})</Tab>
+            <Tab flexShrink={0}>Undecided ({movies.undecided.movies.length})</Tab>
           </TabList>
 
           <TabPanels>

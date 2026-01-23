@@ -11,6 +11,7 @@ import {
   MenuList,
   MenuItem,
   Portal,
+  useColorModeValue,
 } from '@chakra-ui/react'
 import { SearchIcon, ChevronDownIcon } from '@chakra-ui/icons'
 
@@ -35,11 +36,13 @@ export const SearchFilterSort: React.FC<SearchFilterSortProps> = ({
   sortDirection,
   onSortChange,
 }) => {
+  const iconColor = useColorModeValue('gray.400', 'gray.500')
+
   return (
     <Stack direction={{ base: 'column', md: 'row' }} spacing={4} mb={8} align="center">
       <InputGroup maxW={{ base: 'full', md: '300px' }}>
         <InputLeftElement pointerEvents="none">
-          <SearchIcon color="gray.300" />
+          <SearchIcon color={iconColor} />
         </InputLeftElement>
         <Input
           placeholder="Search movies..."
@@ -60,7 +63,12 @@ export const SearchFilterSort: React.FC<SearchFilterSortProps> = ({
       </Select>
 
       <Menu>
-        <MenuButton as={Button} rightIcon={<ChevronDownIcon />} variant="outline">
+        <MenuButton
+          as={Button}
+          rightIcon={<ChevronDownIcon />}
+          variant="outline"
+          w={{ base: 'full', md: 'auto' }}
+        >
           Sort by: {sortOrder.charAt(0).toUpperCase() + sortOrder.slice(1)}
         </MenuButton>
         <Portal>

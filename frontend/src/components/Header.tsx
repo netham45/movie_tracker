@@ -6,6 +6,7 @@ import {
   IconButton,
   Tooltip,
   useColorMode,
+  Stack,
 } from '@chakra-ui/react'
 import { MoonIcon, SunIcon } from '@chakra-ui/icons'
 
@@ -23,9 +24,9 @@ export const Header: React.FC<HeaderProps> = ({
   const { colorMode, toggleColorMode } = useColorMode()
 
   return (
-    <HStack justify="space-between" w="full">
+    <Stack direction={{ base: 'column', lg: 'row' }} justify="space-between" w="full" spacing={{ base: 4, lg: 6 }}>
       <HStack spacing={4}>
-        <Heading>Movie Tracker</Heading>
+        <Heading size={{ base: 'md', md: 'lg' }}>Movie Tracker</Heading>
         <Tooltip label={`Switch to ${colorMode === 'light' ? 'dark' : 'light'} mode`}>
           <IconButton
             aria-label="Toggle color mode"
@@ -35,17 +36,17 @@ export const Header: React.FC<HeaderProps> = ({
           />
         </Tooltip>
       </HStack>
-      <HStack spacing={2}>
-        <Button colorScheme="purple" onClick={onGetSuggestion}>
+      <Stack direction={{ base: 'column', sm: 'row' }} spacing={2} w={{ base: 'full', lg: 'auto' }}>
+        <Button colorScheme="purple" onClick={onGetSuggestion} w={{ base: 'full', sm: 'auto' }}>
           Get AI Suggestion
         </Button>
-        <Button colorScheme="teal" onClick={onOpenPreferences}>
+        <Button colorScheme="teal" onClick={onOpenPreferences} w={{ base: 'full', sm: 'auto' }}>
           Preferences
         </Button>
-        <Button colorScheme="blue" onClick={onOpenAddMovie}>
+        <Button colorScheme="blue" onClick={onOpenAddMovie} w={{ base: 'full', sm: 'auto' }}>
           Add Movie
         </Button>
-      </HStack>
-    </HStack>
+      </Stack>
+    </Stack>
   )
 }

@@ -59,7 +59,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
           <Stack spacing={4}>
             <Box>
               <Heading size="sm" mb={4}>Genres</Heading>
-              <SimpleGrid columns={3} spacing={2}>
+              <SimpleGrid columns={{ base: 1, sm: 2, md: 3 }} spacing={2}>
                 {availableGenres?.map(genre => (
                   <Checkbox
                     key={genre}
@@ -88,7 +88,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
 
             <Box>
               <Heading size="sm" mb={4}>Common Keywords</Heading>
-              <SimpleGrid columns={3} spacing={2}>
+              <SimpleGrid columns={{ base: 1, sm: 2, md: 3 }} spacing={2}>
                 {sortedKeywords.map((keyword: string) => (
                   <Checkbox
                     key={keyword}
