@@ -109,6 +109,8 @@ Requirements:
                 hidden_genres_str = f"\nAvoid Genres: {', '.join(hidden_genres)}" if hidden_genres else ""
                 hidden_directors_str = f"\nAvoid Directors: {', '.join(hidden_directors)}" if hidden_directors else ""
                 hidden_actors_str = f"\nAvoid Actors: {', '.join(hidden_actors)}" if hidden_actors else ""
+                if surprise_level is None:
+                    surprise_level = 50
                 if surprise_level <= 30:
                     surprise_str = "\nSurprise vs Safe: Prioritize safe, familiar choices close to favorites."
                 elif surprise_level >= 70:
