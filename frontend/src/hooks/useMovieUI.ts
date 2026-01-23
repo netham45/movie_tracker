@@ -1,11 +1,21 @@
 import { useState, useCallback } from 'react'
 import { useDisclosure } from '@chakra-ui/hooks'
-import { Movie } from '../types'
+import { Movie, MovieFilters } from '../types'
 
 export const useMovieUI = () => {
   // Search, filter, and sort state
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedGenre, setSelectedGenre] = useState('')
+  const [filters, setFilters] = useState<MovieFilters>({
+    searchQuery: '',
+    searchField: 'all',
+    includeGenres: [],
+    excludeGenres: [],
+    yearMin: null,
+    yearMax: null,
+    runtimeMin: null,
+    runtimeMax: null,
+    language: '',
+    minRating: null,
+  })
   const [sortOrder, setSortOrder] = useState<'title' | 'date' | 'score'>('title')
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc')
 
@@ -33,17 +43,43 @@ export const useMovieUI = () => {
   const [ratingScore, setRatingScore] = useState(5)
 
   // Search handlers
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchQuery(value)
+  const updateFilters = useCallback((updates: Partial<MovieFilters>) => {
+    setFilters(prev => ({ ...prev, ...updates }))
   }, [])
 
-  const handleGenreChange = useCallback((value: string) => {
-    setSelectedGenre(value)
+  const handleIncludeGenreToggle = useCallback((genre: string) => {
+    const trimmed = genre.trim()
+    if (!trimmed) return
+    setFilters(prev => {
+      const alreadyIncluded = prev.includeGenres.includes(trimmed)
+      return {
+        ...prev,
+        includeGenres: alreadyIncluded
+          ? prev.includeGenres
+          : [...prev.includeGenres, trimmed],
+        excludeGenres: prev.excludeGenres.filter(existing => existing !== trimmed),
+      }
+    })
   }, [])
 
   const handleSortChange = useCallback((order: 'title' | 'date' | 'score', direction: 'asc' | 'desc') => {
     setSortOrder(order)
     setSortDirection(direction)
+  }, [])
+
+  const clearFilters = useCallback(() => {
+    setFilters({
+      searchQuery: '',
+      searchField: 'all',
+      includeGenres: [],
+      excludeGenres: [],
+      yearMin: null,
+      yearMax: null,
+      runtimeMin: null,
+      runtimeMax: null,
+      language: '',
+      minRating: null,
+    })
   }, [])
 
   // Modal handlers
@@ -93,12 +129,12 @@ export const useMovieUI = () => {
 
   return {
     // Search, filter, and sort
-    searchQuery,
-    selectedGenre,
+    filters,
     sortOrder,
     sortDirection,
-    handleSearchChange,
-    handleGenreChange,
+    handleIncludeGenreToggle,
+    updateFilters,
+    clearFilters,
     handleSortChange,
 
     // Modals

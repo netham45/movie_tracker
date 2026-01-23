@@ -37,12 +37,12 @@ function App() {
 
   const {
     // Search, filter, and sort
-    searchQuery,
-    selectedGenre,
+    filters,
     sortOrder,
     sortDirection,
-    handleSearchChange,
-    handleGenreChange,
+    handleIncludeGenreToggle,
+    updateFilters,
+    clearFilters,
     handleSortChange,
 
     // Modals
@@ -103,10 +103,9 @@ function App() {
         />
 
         <SearchFilterSort
-          searchQuery={searchQuery}
-          onSearchChange={handleSearchChange}
-          selectedGenre={selectedGenre}
-          onGenreChange={handleGenreChange}
+          filters={filters}
+          onFiltersChange={updateFilters}
+          onClearFilters={clearFilters}
           availableGenres={availableGenres}
           sortOrder={sortOrder}
           sortDirection={sortDirection}
@@ -126,14 +125,13 @@ function App() {
               <MovieList
                 listName="watched"
                 movies={movies.watched.movies}
-                searchQuery={searchQuery}
-                selectedGenre={selectedGenre}
+                filters={filters}
                 sortOrder={sortOrder}
                 sortDirection={sortDirection}
                 onRate={handleOpenRatingModal}
                 onUpdateMovie={handleUpdateMovie}
                 onDeleteMovie={handleDeleteMovie}
-                onGenreSelect={handleGenreChange}
+                onGenreSelect={handleIncludeGenreToggle}
                 onMovieClick={(movie, listName) => handleOpenMovieDetails(movie, listName)}
               />
             </TabPanel>
@@ -141,14 +139,13 @@ function App() {
               <MovieList
                 listName="want_to_watch"
                 movies={movies.want_to_watch.movies}
-                searchQuery={searchQuery}
-                selectedGenre={selectedGenre}
+                filters={filters}
                 sortOrder={sortOrder}
                 sortDirection={sortDirection}
                 onRate={handleOpenRatingModal}
                 onUpdateMovie={handleUpdateMovie}
                 onDeleteMovie={handleDeleteMovie}
-                onGenreSelect={handleGenreChange}
+                onGenreSelect={handleIncludeGenreToggle}
                 onMovieClick={(movie, listName) => handleOpenMovieDetails(movie, listName)}
               />
             </TabPanel>
@@ -156,14 +153,13 @@ function App() {
               <MovieList
                 listName="undecided"
                 movies={movies.undecided.movies}
-                searchQuery={searchQuery}
-                selectedGenre={selectedGenre}
+                filters={filters}
                 sortOrder={sortOrder}
                 sortDirection={sortDirection}
                 onRate={handleOpenRatingModal}
                 onUpdateMovie={handleUpdateMovie}
                 onDeleteMovie={handleDeleteMovie}
-                onGenreSelect={handleGenreChange}
+                onGenreSelect={handleIncludeGenreToggle}
                 onMovieClick={(movie, listName) => handleOpenMovieDetails(movie, listName)}
               />
             </TabPanel>

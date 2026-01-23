@@ -10,6 +10,10 @@ export interface Movie {
   date_watched?: string
   added_date: string
   keywords?: string[]
+  genres?: string[]
+  year?: number
+  runtime_minutes?: number
+  language?: string
   description?: string
   credits?: Credits
 }
@@ -67,4 +71,19 @@ export interface ApiMovieResponse {
   not_interested: Movie[]
   undecided: Movie[]
   preferences?: Preferences
+}
+
+export type SearchField = 'all' | 'title' | 'actor' | 'director'
+
+export interface MovieFilters {
+  searchQuery: string
+  searchField: SearchField
+  includeGenres: string[]
+  excludeGenres: string[]
+  yearMin: number | null
+  yearMax: number | null
+  runtimeMin: number | null
+  runtimeMax: number | null
+  language: string
+  minRating: number | null
 }
