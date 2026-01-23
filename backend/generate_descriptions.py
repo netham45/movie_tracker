@@ -1,17 +1,19 @@
-import yaml
-import json
-import os
 import time
 from dotenv import load_dotenv
-from anthropic import Anthropic
+
+from ai_client import AI_PROVIDER, ANTHROPIC_MODEL, OPENAI_MODEL, generate_text
 from movie_storage import load_movies, save_movies
 from config import logger
 
 # Load environment variables
 load_dotenv()
 
-# Initialize Anthropic client
-client = Anthropic(api_key=os.getenv('ANTHROPIC_API_KEY'))
+
+def _resolve_model() -> str:
+    if AI_PROVIDER == "anthropic":
+        return ANTHROPIC_MODEL
+    return OPENAI_MODEL
+
 
 def get_movie_description(title: str) -> str:
     """Get an AI-generated description for a movie."""
@@ -20,17 +22,13 @@ def get_movie_description(title: str) -> str:
 
 Return ONLY the description text, with no additional formatting or commentary."""
 
-        message = client.messages.create(
-            model="claude-3-5-sonnet-20241022",
+        description = generate_text(
+            prompt,
+            provider=AI_PROVIDER,
+            model=_resolve_model(),
             max_tokens=200,
             temperature=0.7,
-            messages=[{
-                "role": "user",
-                "content": prompt
-            }]
         )
-        
-        description = message.content[0].text.strip()
         logger.info(f"Generated description for {title}")
         return description
 

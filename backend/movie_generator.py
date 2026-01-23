@@ -4,35 +4,22 @@ import random
 import traceback
 from datetime import datetime
 from typing import Dict, List, Tuple
-import openai
-import anthropic
+
+from ai_client import AI_PROVIDER, ANTHROPIC_MODEL, OPENAI_MODEL, generate_text
 from config import logger
 from movie_analysis import analyze_keywords, normalize_title, extract_year
-
-# AI Provider Configuration
-AI_PROVIDER = "openai"  # Options: "anthropic" or "openai"
-
-# Load environment variables
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4-turbo-preview")
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
-
-# Initialize clients based on provider
-if AI_PROVIDER == "openai":
-    if not OPENAI_API_KEY:
-        raise ValueError("OPENAI_API_KEY environment variable is required when using OpenAI")
-    openai.api_key = OPENAI_API_KEY
-    openai.base_url = OPENAI_BASE_URL
-elif AI_PROVIDER == "anthropic":
-    if not ANTHROPIC_API_KEY:
-        raise ValueError("ANTHROPIC_API_KEY environment variable is required when using Anthropic")
-    anthropic_client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
-else:
-    raise ValueError("AI_PROVIDER must be either 'anthropic' or 'openai'")
+from movie_cache import load_recent_rejects, add_to_recent_rejects
+from movie_metadata_cache import get_cached_metadata, store_metadata
 
 # Ensure logs directory exists
-os.makedirs('logs', exist_ok=True)
+os.makedirs("logs", exist_ok=True)
+
+
+def _resolve_model() -> str:
+    if AI_PROVIDER == "anthropic":
+        return ANTHROPIC_MODEL
+    return OPENAI_MODEL
+
 
 def _log_prompt(prompt: str) -> None:
     """Log the prompt to a file with timestamp."""
@@ -43,9 +30,7 @@ def _log_prompt(prompt: str) -> None:
             f.write(prompt)
         logger.info(f"Prompt logged to {filename}")
     except Exception as e:
-        logger.error(f"Failed to log prompt: {str(e)}")
-
-from movie_cache import load_recent_rejects, add_to_recent_rejects
+            logger.error(f"Failed to log prompt: {str(e)}")
 
 def generate_single_suggestion(data: Dict, max_retries: int = 30, title: str = None, previous_suggestions: List[str] = None, reject_duplicates: bool = False) -> Dict:
     """Generate a single movie suggestion or get details for a specific movie.
@@ -64,6 +49,10 @@ def generate_single_suggestion(data: Dict, max_retries: int = 30, title: str = N
             logger.info(f"Attempt {attempt + 1} of {max_retries}")
             
             if title and not previous_suggestions:
+                cached_metadata = get_cached_metadata(title)
+                if cached_metadata:
+                    logger.info(f"Using cached metadata for {title}")
+                    return cached_metadata
                 # For specific movie details
                 prompt = f"""You are a movie expert. For the movie "{title}", provide detailed information as a raw JSON object (not in markdown code blocks) in this exact format:
 {{
@@ -181,29 +170,14 @@ Requirements:
             # Log the prompt before sending
             _log_prompt(prompt)
             logger.info(f"Sending AI request for suggestion with prompt length: {len(prompt)}")
-            if AI_PROVIDER == "anthropic":
-                message = anthropic_client.messages.create(
-                    model="claude-3-7-sonnet-20250219",
-                    max_tokens=500,
-                    temperature=0.7,
-                    messages=[{
-                        "role": "user",
-                        "content": prompt
-                    }]
-                )
-                logger.info(f"Received Anthropic response for suggestion. Content length: {len(message.content[0].text)}")
-                response_text = message.content[0].text.strip()
-            else:  # OpenAI
-                message = openai.chat.completions.create(
-                    model=OPENAI_MODEL,
-                    temperature=0.7,
-                    messages=[{
-                        "role": "user",
-                        "content": prompt
-                    }]
-                )
-                logger.info(f"Received OpenAI response for suggestion. Content length: {len(message.choices[0].message.content)}")
-                response_text = message.choices[0].message.content.strip()
+            response_text = generate_text(
+                prompt,
+                provider=AI_PROVIDER,
+                model=_resolve_model(),
+                temperature=0.7,
+                max_tokens=500,
+            )
+            logger.info(f"Received AI response for suggestion. Content length: {len(response_text)}")
             
             # Remove markdown code blocks if present
             if response_text.startswith("```") and "```" in response_text[3:]:
@@ -281,6 +255,7 @@ Requirements:
                     continue
 
             logger.info(f"Successfully completed suggestion generation for {suggestion['title']}")
+            store_metadata(suggestion)
             return suggestion
 
         except Exception as e:
