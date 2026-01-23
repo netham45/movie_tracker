@@ -1,4 +1,3 @@
-import { Suggestion } from '../types'
 import * as api from '../api/movies'
 
 export const addMovieToList = async (

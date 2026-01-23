@@ -11,7 +11,7 @@ import {
   MovieModal,
 } from './components'
 import { useMovies, useSuggestions, useMovieUI } from './hooks'
-import { Movie, Suggestion } from './types'
+import { Suggestion } from './types'
 
 function App() {
   const [isTriageMode, setIsTriageMode] = useState(false)
@@ -72,7 +72,6 @@ function App() {
     setSelectedListName,
     movieDetailsModal,
     handleOpenMovieDetails,
-    handleCloseMovieDetails,
   } = useMovieUI()
 
   const handleAddToList = (movie: { title: string, keywords?: string[], description?: string, credits?: { directors: string[], writers: string[], cast: string[] } }, list: 'watched' | 'want_to_watch' | 'undecided' | 'not_interested', score?: number) => {

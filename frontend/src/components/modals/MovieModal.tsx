@@ -31,7 +31,6 @@ import {
 import { motion, Variants } from 'framer-motion'
 import { Movie, Suggestion } from '../../types'
 import { getIMDBUrl, getRTUrl, getPosterUrl } from '../../utils/urls'
-import { addMovieToList } from '../../utils/movieUtils'
 import { CheckIcon, CloseIcon, QuestionIcon, StarIcon, RepeatIcon } from '@chakra-ui/icons'
 import { RelatedMovies } from '../RelatedMovies'
 
