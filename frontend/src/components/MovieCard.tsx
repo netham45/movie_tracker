@@ -14,6 +14,7 @@ import {
   Flex,
   Box,
   Image,
+  Checkbox,
 } from '@chakra-ui/react'
 import type { Movie } from '../types'
 import { getPosterUrl, getIMDBUrl, getRTUrl } from '../utils/urls'
@@ -26,6 +27,9 @@ interface MovieCardProps {
   onDeleteMovie: (title: string) => void
   onGenreSelect: (genre: string) => void
   onMovieClick: (movie: Movie, listName: string) => void
+  showSelection?: boolean
+  isSelected?: boolean
+  onSelectionChange?: (selected: boolean) => void
 }
 
 export const MovieCard: React.FC<MovieCardProps> = ({
@@ -36,11 +40,15 @@ export const MovieCard: React.FC<MovieCardProps> = ({
   onDeleteMovie,
   onGenreSelect,
   onMovieClick,
+  showSelection,
+  isSelected,
+  onSelectionChange,
 }) => {
   return (
     <Card 
       maxW="sm" 
       h="100%" 
+      position="relative"
       _hover={{ 
         transform: 'scale(1.02)', 
         transition: '0.2s',
@@ -53,6 +61,21 @@ export const MovieCard: React.FC<MovieCardProps> = ({
         onMovieClick(movie, listName)
       }}
     >
+      {showSelection && (
+        <Box
+          position="absolute"
+          top="2"
+          left="2"
+          zIndex={1}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <Checkbox
+            colorScheme="blue"
+            isChecked={isSelected}
+            onChange={(event) => onSelectionChange?.(event.target.checked)}
+          />
+        </Box>
+      )}
       <CardBody>
         <Box position="relative" pb="150%">
           <Image

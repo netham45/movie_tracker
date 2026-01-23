@@ -1,5 +1,6 @@
 export { MovieCard } from './MovieCard'
 export { MovieList } from './MovieList'
+export { TriageMode } from './TriageMode'
 export { Header } from './Header'
 export { SearchFilterSort } from './SearchFilterSort'
 export * from './modals'

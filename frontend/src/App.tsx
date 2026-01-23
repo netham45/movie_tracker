@@ -1,8 +1,10 @@
-import { Container, Stack, Tabs, TabList, TabPanels, Tab, TabPanel } from '@chakra-ui/react'
+import { useState } from 'react'
+import { Container, Stack, Tabs, TabList, TabPanels, Tab, TabPanel, HStack, Switch, Text } from '@chakra-ui/react'
 import {
   Header,
   SearchFilterSort,
   MovieList,
+  TriageMode,
   AddMovieModal,
   PreferencesModal,
   RatingModal,
@@ -12,6 +14,7 @@ import { useMovies, useSuggestions, useMovieUI } from './hooks'
 import { Movie, Suggestion } from './types'
 
 function App() {
+  const [isTriageMode, setIsTriageMode] = useState(false)
   const {
     movies,
     preferences,
@@ -154,8 +157,8 @@ function App() {
             </TabPanel>
             <TabPanel>
               <MovieList
-                listName="undecided"
-                movies={movies.undecided.movies}
+                listName="not_interested"
+                movies={movies.not_interested.movies}
                 searchQuery={searchQuery}
                 selectedGenre={selectedGenre}
                 sortOrder={sortOrder}
@@ -166,6 +169,47 @@ function App() {
                 onGenreSelect={handleGenreChange}
                 onMovieClick={(movie, listName) => handleOpenMovieDetails(movie, listName)}
               />
+            </TabPanel>
+            <TabPanel>
+              <Stack spacing={4}>
+                <HStack justify="space-between" flexWrap="wrap">
+                  <HStack spacing={3}>
+                    <Switch
+                      isChecked={isTriageMode}
+                      onChange={(event) => setIsTriageMode(event.target.checked)}
+                      colorScheme="purple"
+                    />
+                    <Text fontWeight="semibold">Triage mode</Text>
+                  </HStack>
+                  {isTriageMode && (
+                    <Text color="gray.500">Swipe or use hotkeys to sort quickly.</Text>
+                  )}
+                </HStack>
+
+                {isTriageMode ? (
+                  <TriageMode
+                    listName="undecided"
+                    movies={movies.undecided.movies}
+                    onUpdateMovie={handleUpdateMovie}
+                    onDeleteMovie={handleDeleteMovie}
+                    onMovieClick={(movie, listName) => handleOpenMovieDetails(movie, listName)}
+                  />
+                ) : (
+                  <MovieList
+                    listName="undecided"
+                    movies={movies.undecided.movies}
+                    searchQuery={searchQuery}
+                    selectedGenre={selectedGenre}
+                    sortOrder={sortOrder}
+                    sortDirection={sortDirection}
+                    onRate={handleOpenRatingModal}
+                    onUpdateMovie={handleUpdateMovie}
+                    onDeleteMovie={handleDeleteMovie}
+                    onGenreSelect={handleGenreChange}
+                    onMovieClick={(movie, listName) => handleOpenMovieDetails(movie, listName)}
+                  />
+                )}
+              </Stack>
             </TabPanel>
           </TabPanels>
         </Tabs>
