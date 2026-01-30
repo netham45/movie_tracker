@@ -105,6 +105,11 @@ CREATE TABLE keywords (
   name TEXT NOT NULL UNIQUE
 );
 
+CREATE TABLE tags (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
 CREATE TABLE user_genre_preferences (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   genre_id INTEGER NOT NULL REFERENCES genres(id) ON DELETE CASCADE,
@@ -125,6 +130,20 @@ CREATE TABLE movie_keywords (
   movie_id INTEGER NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
   keyword_id INTEGER NOT NULL REFERENCES keywords(id) ON DELETE CASCADE,
   PRIMARY KEY (movie_id, keyword_id)
+);
+
+CREATE TABLE movie_genres (
+  movie_id INTEGER NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
+  genre_id INTEGER NOT NULL REFERENCES genres(id) ON DELETE CASCADE,
+  PRIMARY KEY (movie_id, genre_id)
+);
+
+CREATE TABLE user_movie_tags (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  movie_id INTEGER NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
+  tag_id INTEGER NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+  tagged_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, movie_id, tag_id)
 );
 
 CREATE TABLE recommendation_queue (
@@ -151,6 +170,79 @@ CREATE TABLE recommendation_cache (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   expires_at TEXT,
   CHECK (json_valid(recommendations_json))
+);
+
+CREATE TABLE related_movies_cache (
+  id INTEGER PRIMARY KEY,
+  seed_movie_id INTEGER REFERENCES movies(id) ON DELETE SET NULL,
+  seed_title TEXT NOT NULL,
+  related_json TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT,
+  CHECK (json_valid(related_json))
+);
+
+CREATE TABLE ai_response_cache (
+  cache_key TEXT PRIMARY KEY,
+  model TEXT NOT NULL,
+  request_json TEXT NOT NULL,
+  response_text TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT,
+  CHECK (json_valid(request_json))
+);
+
+CREATE TABLE movie_description_cache (
+  id INTEGER PRIMARY KEY,
+  movie_id INTEGER REFERENCES movies(id) ON DELETE SET NULL,
+  source TEXT NOT NULL,
+  language TEXT NOT NULL DEFAULT 'en',
+  description_text TEXT NOT NULL,
+  payload_json TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT,
+  UNIQUE (movie_id, source, language),
+  CHECK (payload_json IS NULL OR json_valid(payload_json))
+);
+
+CREATE TABLE movie_asset_cache (
+  id INTEGER PRIMARY KEY,
+  movie_id INTEGER REFERENCES movies(id) ON DELETE SET NULL,
+  asset_type TEXT NOT NULL,
+  source TEXT,
+  source_url TEXT,
+  local_path TEXT,
+  etag TEXT,
+  width INTEGER,
+  height INTEGER,
+  fetched_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT,
+  CHECK (asset_type IN ('poster','backdrop','thumbnail'))
+);
+
+CREATE TABLE user_profile_aggregates (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  profile_key TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  computed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT,
+  source TEXT,
+  UNIQUE (user_id, profile_key),
+  CHECK (json_valid(payload_json))
+);
+
+CREATE TABLE audit_log (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT,
+  action TEXT NOT NULL,
+  payload_json TEXT,
+  source TEXT,
+  request_id TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  CHECK (payload_json IS NULL OR json_valid(payload_json))
 );
 
 CREATE TABLE recent_rejects (
@@ -197,6 +289,12 @@ CREATE INDEX idx_user_ratings_movie ON user_ratings(movie_id);
 CREATE INDEX idx_recommendation_queue_status ON recommendation_queue(status);
 CREATE INDEX idx_recommendation_queue_user ON recommendation_queue(user_id, status);
 CREATE INDEX idx_recommendation_cache_seed ON recommendation_cache(seed_title);
+CREATE INDEX idx_related_movies_cache_seed ON related_movies_cache(seed_title);
+CREATE INDEX idx_ai_response_cache_expires ON ai_response_cache(expires_at);
+CREATE INDEX idx_movie_description_cache_movie ON movie_description_cache(movie_id, source);
+CREATE INDEX idx_movie_asset_cache_movie ON movie_asset_cache(movie_id, asset_type);
+CREATE INDEX idx_user_profile_aggregates_user ON user_profile_aggregates(user_id, profile_key);
+CREATE INDEX idx_audit_log_entity ON audit_log(entity_type, entity_id, created_at);
 CREATE INDEX idx_recent_rejects_user ON recent_rejects(user_id, rejected_at);
 CREATE INDEX idx_user_snoozes_user ON user_snoozes(user_id, snoozed_until);
 ```
@@ -220,7 +318,12 @@ CREATE INDEX idx_user_snoozes_user ON user_snoozes(user_id, snoozed_until);
      with a `comments` field if preferred).
 4. Import cache files:
    - `cache/recommendations/*.json` -> `recommendation_cache`.
+   - `cache/recommendations/*.json` (related-movies mode) -> `related_movies_cache`.
    - `cache/recent_rejects.json` -> `recent_rejects`.
+   - `cache/ai_responses/*.json` -> `ai_response_cache`.
+   - `cache/movie_metadata.json` -> `movie_description_cache` (source='metadata')
+     and/or `movies.plot` as a fallback.
+   - `cache/posters/*` -> `movie_asset_cache` (store file path + source URL).
 5. Recommendation queue:
    - Replace in-memory queue with `recommendation_queue` (status=queued).
 6. Snooze:
@@ -231,6 +334,9 @@ CREATE INDEX idx_user_snoozes_user ON user_snoozes(user_id, snoozed_until);
 8. Backfill people/credits:
    - When OMDB or AI payloads include credits, insert `people` and
      `movie_people` records.
+9. Profile aggregates:
+   - Compute initial aggregates into `user_profile_aggregates` (top genres,
+     keywords, watch counts, rating distributions).
 
 Notes:
 - A separate `user_notes` table is optional if comments are large; otherwise
